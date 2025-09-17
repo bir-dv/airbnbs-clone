@@ -1,35 +1,50 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState, useMemo } from "react";
+import RoomList from "./components/RoomList";
+import MapView from "./components/MapView";
+import { rooms } from "./data/rooms";
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const [mapBounds, setMapBounds] = useState(null);
+  const [mapCenter, setMapCenter] = useState([41.38879, 2.15899]);
+
+  // Filter rooms based on map bounds
+  const visibleRooms = useMemo(() => {
+    if (!mapBounds) return rooms;
+    
+    return rooms.filter(room => {
+      const { lat, lng } = room;
+      const { north, south, east, west } = mapBounds;
+      
+      return lat >= south && lat <= north && lng >= west && lng <= east;
+    });
+  }, [mapBounds]);
+
+  const handleMapMove = (bounds, center) => {
+    setMapBounds(bounds);
+    setMapCenter(center);
+  };
+
+  const showAllRooms = () => {
+    setMapBounds(null);
+    setMapCenter([41.38879, 2.15899]);
+  };
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+    <div className="flex flex-col md:flex-row h-screen w-screen bg-gray-100">
+      <RoomList 
+        rooms={visibleRooms} 
+        totalRooms={rooms.length}
+        mapCenter={mapCenter}
+        onShowAll={showAllRooms}
+        isFiltered={mapBounds !== null}
+      />
+      <div className="flex-1 bg-blue-50">
+        <MapView 
+          rooms={rooms} 
+          onMapMove={handleMapMove}
+          center={mapCenter}
+        />
       </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    </div>
+  );
 }
-
-export default App

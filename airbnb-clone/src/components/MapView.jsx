@@ -1,5 +1,5 @@
 //Map + markers
-import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Popup, useMapEvents } from "react-leaflet";
 import { Icon } from "leaflet";
 import { useEffect, useRef } from "react";
 
@@ -12,33 +12,51 @@ const createCustomIcon = (color = 'red') => new Icon({
   shadowSize: [41, 41]
 });
 
+// Component to handle map events
+function MapEvents({ onMapMove }) {
+  const map = useMapEvents({
+    moveend: () => {
+      const bounds = map.getBounds();
+      const center = map.getCenter();
+      
+      console.log('Map moved! Bounds:', {
+        north: bounds.getNorth(),
+        south: bounds.getSouth(),
+        east: bounds.getEast(),
+        west: bounds.getWest()
+      });
+      
+      onMapMove({
+        north: bounds.getNorth(),
+        south: bounds.getSouth(),
+        east: bounds.getEast(),
+        west: bounds.getWest()
+      }, [center.lat, center.lng]);
+    }
+  });
+  return null;
+}
+
 export default function MapView({ rooms, onMapMove, center }) {
   const mapRef = useRef();
 
   useEffect(() => {
     if (mapRef.current && onMapMove) {
-      const map = mapRef.current;
-      
-      const handleMoveEnd = () => {
-        const bounds = map.getBounds();
-        const center = map.getCenter();
-        
-        onMapMove({
-          north: bounds.getNorth(),
-          south: bounds.getSouth(),
-          east: bounds.getEast(),
-          west: bounds.getWest()
-        }, [center.lat, center.lng]);
-      };
-
-      map.on('moveend', handleMoveEnd);
-      
-      // Initial call
-      handleMoveEnd();
-
-      return () => {
-        map.off('moveend', handleMoveEnd);
-      };
+      // Initial call after map is ready
+      setTimeout(() => {
+        const map = mapRef.current;
+        if (map) {
+          const bounds = map.getBounds();
+          const center = map.getCenter();
+          
+          onMapMove({
+            north: bounds.getNorth(),
+            south: bounds.getSouth(),
+            east: bounds.getEast(),
+            west: bounds.getWest()
+          }, [center.lat, center.lng]);
+        }
+      }, 1000);
     }
   }, [onMapMove]);
 
@@ -48,10 +66,8 @@ export default function MapView({ rooms, onMapMove, center }) {
       center={center} 
       zoom={13} 
       className="h-screen w-full"
-      whenCreated={(mapInstance) => {
-        mapRef.current = mapInstance;
-      }}
     >
+      <MapEvents onMapMove={onMapMove} />
       <TileLayer
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />

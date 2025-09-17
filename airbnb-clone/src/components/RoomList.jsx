@@ -13,7 +13,7 @@ export default function RoomList({ rooms, totalRooms, mapCenter, onShowAll, isFi
         )}
       </div>
       
-      {/* {isFiltered && (
+      {isFiltered && (
         <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
           <p className="text-sm text-yellow-800 mb-2">
             📍 Showing rooms in current map view. Pan or zoom to see more rooms.
@@ -25,7 +25,7 @@ export default function RoomList({ rooms, totalRooms, mapCenter, onShowAll, isFi
             Show all {totalRooms} rooms
           </button>
         </div>
-      )} */}
+      )}
 
       {rooms.length === 0 ? (
         <div className="text-center py-8">

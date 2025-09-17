@@ -9,14 +9,22 @@ export default function App() {
 
   // Filter rooms based on map bounds
   const visibleRooms = useMemo(() => {
-    if (!mapBounds) return rooms;
+    if (!mapBounds) {
+      console.log('No map bounds, showing all rooms:', rooms.length);
+      return rooms;
+    }
     
-    return rooms.filter(room => {
+    const filtered = rooms.filter(room => {
       const { lat, lng } = room;
       const { north, south, east, west } = mapBounds;
       
       return lat >= south && lat <= north && lng >= west && lng <= east;
     });
+    
+    console.log('Map bounds:', mapBounds);
+    console.log('Filtered rooms:', filtered.length, 'of', rooms.length);
+    
+    return filtered;
   }, [mapBounds]);
 
   const handleMapMove = (bounds, center) => {
